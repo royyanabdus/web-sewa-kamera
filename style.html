@@ -1,0 +1,81 @@
+<style>
+  :root {
+    --warna-utama: #1f4e79;
+    --warna-aksen: #f2a900;
+    --warna-galat: #b3261e;
+    --warna-sukses: #1b6e3c;
+    --latar: #f3f5f8;
+    --garis: #c5ccd6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    color: #1c1f24;
+    background: var(--latar);
+  }
+  header, footer { background: var(--warna-utama); color: #fff; text-align: center; padding: 20px 16px; }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  header p { margin: 0; opacity: .9; }
+  footer { font-size: .85rem; }
+
+  main {
+    max-width: 640px;          /* tidak melebar penuh di laptop */
+    margin: 20px auto;
+    padding: 0 16px;
+  }
+  .kartu {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+  }
+  .kartu h2 { margin-top: 0; font-size: 1.25rem; }
+
+  /* Tata letak formulir: 1 kolom di HP, 2 kolom di layar lebar */
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; }
+  label { font-weight: bold; margin-bottom: 4px; }
+  .wajib { color: var(--warna-galat); }
+
+  input, select, textarea {
+    font: inherit;
+    padding: 12px;              /* area sentuh nyaman di HP */
+    border: 1px solid var(--garis);
+    border-radius: 6px;
+    width: 100%;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible {
+    outline: 3px solid var(--warna-aksen);
+    outline-offset: 1px;
+  }
+  input.salah, select.salah, textarea.salah { border-color: var(--warna-galat); }
+  .pesan-galat { color: var(--warna-galat); font-size: .875rem; min-height: 1.2em; margin-top: 4px; }
+
+  button {
+    font: inherit;
+    font-weight: bold;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--warna-utama);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+
+  #status { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; }
+  #status.sukses { display: block; background: #e3f4ea; color: var(--warna-sukses); }
+  #status.gagal { display: block; background: #fbe9e7; color: var(--warna-galat); }
+
+  @media (min-width: 600px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .penuh { grid-column: 1 / -1; }
+    header h1 { font-size: 2rem; }
+    .kartu { padding: 28px; }
+  }
+</style>
