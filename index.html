@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('style'); ?>
+</head>
+<body>
+  <header>
+    <h1>LensaKu Rental</h1>
+    <p>Sewa kamera mudah untuk mahasiswa, kreator, dan acara Anda</p>
+  </header>
+
+  <main>
+    <section class="kartu" aria-labelledby="judul-form">
+      <h2 id="judul-form">Formulir Sewa Kamera</h2>
+
+      <form id="formSewa" novalidate>
+        <div class="grid">
+
+          <div class="field">
+            <label for="nama">Nama lengkap <span class="wajib">*</span></label>
+            <input type="text" id="nama" name="nama" maxlength="60" autocomplete="name" required>
+            <div class="pesan-galat" id="galat-nama" aria-live="polite"></div>
+          </div>
+
+          <div class="field">
+            <label for="whatsapp">Nomor WhatsApp <span class="wajib">*</span></label>
+            <input type="tel" id="whatsapp" name="whatsapp" inputmode="numeric" placeholder="081234567890" autocomplete="tel" required>
+            <div class="pesan-galat" id="galat-whatsapp" aria-live="polite"></div>
+          </div>
+
+          <div class="field penuh">
+            <label for="email">Email <span class="wajib">*</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+            <div class="pesan-galat" id="galat-email" aria-live="polite"></div>
+          </div>
+
+          <div class="field">
+            <label for="kamera">Pilihan kamera <span class="wajib">*</span></label>
+            <select id="kamera" name="kamera" required>
+              <option value="">-- Pilih kamera --</option>
+              <option>Canon EOS 800D</option>
+              <option>Sony A6400</option>
+              <option>Fujifilm X-T30</option>
+              <option>Nikon D5600</option>
+              <option>GoPro Hero 11</option>
+            </select>
+            <div class="pesan-galat" id="galat-kamera" aria-live="polite"></div>
+          </div>
+
+          <div class="field">
+            <label for="jumlah">Jumlah unit (1–5) <span class="wajib">*</span></label>
+            <input type="number" id="jumlah" name="jumlah" min="1" max="5" step="1" value="1" required>
+            <div class="pesan-galat" id="galat-jumlah" aria-live="polite"></div>
+          </div>
+
+          <div class="field">
+            <label for="mulai">Tanggal mulai sewa <span class="wajib">*</span></label>
+            <input type="date" id="mulai" name="mulai" required>
+            <div class="pesan-galat" id="galat-mulai" aria-live="polite"></div>
+          </div>
+
+          <div class="field">
+            <label for="selesai">Tanggal selesai sewa <span class="wajib">*</span></label>
+            <input type="date" id="selesai" name="selesai" required>
+            <div class="pesan-galat" id="galat-selesai" aria-live="polite"></div>
+          </div>
+
+          <div class="field penuh">
+            <label for="catatan">Catatan (opsional)</label>
+            <textarea id="catatan" name="catatan" rows="3" maxlength="300" placeholder="Mis. perlu lensa tambahan, ambil jam 9 pagi"></textarea>
+            <div class="pesan-galat" id="galat-catatan" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <button type="submit" id="tombol">Kirim Pesanan</button>
+        <div id="status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 LensaKu Rental &middot; Jam layanan 08.00–20.00 WIB</p>
+  </footer>
+
+  <script>
+    var form = document.getElementById('formSewa');
+    var tombol = document.getElementById('tombol');
+    var statusEl = document.getElementById('status');
+    var MAKS_HARI = 30;
+
+    // Tanggal hari ini (zona waktu perangkat) dalam format yyyy-mm-dd
+    function hariIni() {
+      var d = new Date();
+      var bulan = ('0' + (d.getMonth() + 1)).slice(-2);
+      var tgl = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + bulan + '-' + tgl;
+    }
+    document.getElementById('mulai').min = hariIni();
+    document.getElementById('selesai').min = hariIni();
+
+    function tampilGalat(id, pesan) {
+      var input = document.getElementById(id);
+      document.getElementById('galat-' + id).textContent = pesan;
+      input.classList.toggle('salah', !!pesan);
+      input.setAttribute('aria-invalid', pesan ? 'true' : 'false');
+    }
+
+    // Mengembalikan objek { idField: pesan }, kosong jika semua valid
+    function cekForm(v) {
+      var g = {};
+      var wa = v.whatsapp.replace(/[\s-]/g, '');
+      var jumlah = Number(v.jumlah);
+
+      if (v.nama.trim().length < 3) g.nama = 'Nama wajib diisi, minimal 3 karakter.';
+      if (!/^\d{10,13}$/.test(wa)) g.whatsapp = 'Nomor WhatsApp harus 10–13 digit angka.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) g.email = 'Masukkan email yang valid, mis. nama@mail.com.';
+      if (!v.kamera) g.kamera = 'Pilih salah satu kamera.';
+      if (v.jumlah === '' || !Number.isInteger(jumlah) || jumlah < 1 || jumlah > 5) g.jumlah = 'Jumlah unit harus bilangan bulat 1–5.';
+
+      if (!v.mulai) g.mulai = 'Tanggal mulai wajib diisi.';
+      else if (v.mulai < hariIni()) g.mulai = 'Tanggal mulai tidak boleh sebelum hari ini.';
+
+      if (!v.selesai) g.selesai = 'Tanggal selesai wajib diisi.';
+      else if (v.mulai && v.selesai < v.mulai) g.selesai = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+      else if (v.mulai && (new Date(v.selesai) - new Date(v.mulai)) / 86400000 + 1 > MAKS_HARI) g.selesai = 'Lama sewa maksimal ' + MAKS_HARI + ' hari.';
+      return g;
+    }
+
+    function ambilNilai() {
+      return {
+        nama: form.nama.value, whatsapp: form.whatsapp.value, email: form.email.value,
+        kamera: form.kamera.value, jumlah: form.jumlah.value,
+        mulai: form.mulai.value, selesai: form.selesai.value, catatan: form.catatan.value
+      };
+    }
+
+    function tampilkanSemuaGalat(g) {
+      ['nama', 'whatsapp', 'email', 'kamera', 'jumlah', 'mulai', 'selesai'].forEach(function (id) {
+        tampilGalat(id, g[id] || '');
+      });
+    }
+
+    // Validasi langsung saat pengguna selesai mengisi satu field
+    form.addEventListener('change', function (e) {
+      var id = e.target.id;
+      if (!id || id === 'catatan') return;
+      var g = cekForm(ambilNilai());
+      tampilGalat(id, g[id] || '');
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      statusEl.className = '';
+      statusEl.textContent = '';
+
+      var data = ambilNilai();
+      var g = cekForm(data);
+      tampilkanSemuaGalat(g);
+
+      var pertama = Object.keys(g)[0];
+      if (pertama) {
+        document.getElementById(pertama).focus();
+        return;
+      }
+
+      tombol.disabled = true;
+      tombol.textContent = 'Mengirim...';
+
+      google.script.run
+        .withSuccessHandler(function (pesan) {
+          form.reset();
+          form.jumlah.value = 1;
+          tampilkanSemuaGalat({});
+          statusEl.className = 'sukses';
+          statusEl.textContent = pesan;
+          tombol.disabled = false;
+          tombol.textContent = 'Kirim Pesanan';
+        })
+        .withFailureHandler(function (err) {
+          statusEl.className = 'gagal';
+          statusEl.textContent = 'Gagal menyimpan: ' + (err && err.message ? err.message : err);
+          tombol.disabled = false;
+          tombol.textContent = 'Kirim Pesanan';
+        })
+        .simpanPesanan(data);
+    });
+  </script>
+</body>
+</html>
